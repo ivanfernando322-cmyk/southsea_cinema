@@ -12,7 +12,12 @@ const String prefNewsletter = 'user_newsletter';
 const String prefDarkMode = 'user_dark_mode';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
+
+  const SettingsScreen({
+    super.key,
+    this.onThemeModeChanged,
+  });
 
   @override
   State<SettingsScreen> createState() {
@@ -112,6 +117,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) {
       return;
     }
+
+    widget.onThemeModeChanged?.call(
+      _darkMode ? ThemeMode.dark : ThemeMode.light,
+    );
 
     setState(() {
       _confirmationMessage = 'Settings saved for ${settings.name}';

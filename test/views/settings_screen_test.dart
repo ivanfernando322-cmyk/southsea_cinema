@@ -162,5 +162,47 @@ void main() {
           tester.widget<Switch>(find.byKey(const Key('dark_mode_switch')));
       expect(darkModeSwitch.value, isFalse);
     });
+
+    testWidgets('toggling dark mode does not call theme callback',
+        (WidgetTester tester) async {
+      int callbackCount = 0;
+      await tester.pumpWidget(MaterialApp(
+        home: SettingsScreen(
+          onThemeModeChanged: (ThemeMode mode) {
+            callbackCount++;
+          },
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('dark_mode_switch')));
+      await tester.pump();
+
+      expect(callbackCount, 0);
+      final Switch darkModeSwitch =
+          tester.widget<Switch>(find.byKey(const Key('dark_mode_switch')));
+      expect(darkModeSwitch.value, isFalse);
+    });
+
+    testWidgets('saving light mode calls theme callback once',
+        (WidgetTester tester) async {
+      final List<ThemeMode> callbacks = <ThemeMode>[];
+      await tester.pumpWidget(MaterialApp(
+        home: SettingsScreen(
+          onThemeModeChanged: (ThemeMode mode) {
+            callbacks.add(mode);
+          },
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('dark_mode_switch')));
+      await tester.pump();
+      await tester.tap(find.text('Save Settings'));
+      await tester.pumpAndSettle();
+
+      expect(callbacks.length, 1);
+      expect(callbacks.single, ThemeMode.light);
+    });
   });
 }
