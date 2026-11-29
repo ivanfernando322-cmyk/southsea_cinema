@@ -23,14 +23,40 @@ void main() {
   }
 }
 
-class SouthseaCinemaApp extends StatelessWidget {
-  const SouthseaCinemaApp({super.key});
+class SouthseaCinemaApp extends StatefulWidget {
+  final ThemeMode themeMode;
+
+  const SouthseaCinemaApp({
+    super.key,
+    this.themeMode = ThemeMode.dark,
+  });
+
+  @override
+  State<SouthseaCinemaApp> createState() => _SouthseaCinemaAppState();
+}
+
+class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
+  late ThemeMode _themeMode;
+
+  @override
+  void initState() {
+    super.initState();
+    _themeMode = widget.themeMode;
+  }
+
+  // ignore: unused_element
+  void _changeThemeMode(ThemeMode mode) {
+    setState(() {
+      _themeMode = mode;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Southsea Cinema & Arts Centre',
       debugShowCheckedModeBanner: false,
+      themeMode: _themeMode,
       theme: ThemeData.dark().copyWith(
         appBarTheme: const AppBarTheme(
             backgroundColor: cinemaSurface,
