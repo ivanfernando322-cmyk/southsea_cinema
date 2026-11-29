@@ -24,6 +24,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _addressController;
   late TextEditingController _emailController;
   bool _receiveNewsletter = false;
+  bool _darkMode = true;
   String _confirmationMessage = '';
 
   @override
@@ -163,6 +164,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onChanged: (bool value) {
                     setState(() {
                       _receiveNewsletter = value;
+                    });
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Dark mode',
+                    style: TextStyle(color: cinemaFontWhite),
+                  ),
+                ),
+                Switch(
+                  key: const Key('dark_mode_switch'),
+                  value: _darkMode,
+                  onChanged: (bool value) {
+                    setState(() {
+                      _darkMode = value;
                     });
                   },
                 ),
