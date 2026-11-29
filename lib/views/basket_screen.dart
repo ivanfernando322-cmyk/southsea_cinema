@@ -142,6 +142,7 @@ class _BasketScreenState extends State<BasketScreen> {
             ),
           ),
           IconButton(
+            key: Key('delete_item_$index'),
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: () {
               setState(() {

@@ -18,6 +18,26 @@ const Movie testMovie = Movie(
   posterImagePath: 'assets/images/interstellar.jpg',
 );
 
+const Movie secondMovie = Movie(
+  id: 'second-film',
+  title: 'Second Film',
+  synopsis: 'Another film used for testing.',
+  ageRating: 'U',
+  screeningTime: 'Tuesday 2 Jan 2027, 15:00',
+  ticketPrice: 6.0,
+  posterImagePath: 'assets/images/lionking.jpg',
+);
+
+const Movie thirdMovie = Movie(
+  id: 'third-film',
+  title: 'Third Film',
+  synopsis: 'A third film used for testing.',
+  ageRating: '12A',
+  screeningTime: 'Wednesday 3 Jan 2027, 20:00',
+  ticketPrice: 8.0,
+  posterImagePath: 'assets/images/interstellar.jpg',
+);
+
 void main() {
   setUp(() async {
     BasketRepository.instance.clear();
@@ -169,6 +189,34 @@ void main() {
       await tester.pump();
 
       expect(find.text('No bookings yet'), findsOneWidget);
+    });
+
+    testWidgets('deleting the middle film leaves the other two',
+        (WidgetTester tester) async {
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: testMovie, quantity: 1),
+      );
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: secondMovie, quantity: 2),
+      );
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: thirdMovie, quantity: 3),
+      );
+
+      await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+
+      expect(find.byIcon(Icons.delete_outline), findsNWidgets(3));
+      expect(find.text('2 x Second Film'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('delete_item_1')));
+      await tester.pump();
+
+      expect(find.text('1 x Test Film'), findsOneWidget);
+      expect(find.text('2 x Second Film'), findsNothing);
+      expect(find.text('3 x Third Film'), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
+      expect(find.byKey(const Key('delete_item_2')), findsNothing);
+      expect(BasketRepository.instance.getItems().length, 2);
     });
   });
 }
