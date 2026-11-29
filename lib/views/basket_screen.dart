@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
@@ -16,6 +18,92 @@ class BasketScreen extends StatefulWidget {
 
 class _BasketScreenState extends State<BasketScreen> {
   String _confirmationMessage = '';
+  String _saveError = '';
+  List<Booking> _bookings = [];
+  bool _loadingBookings = true;
+  String _bookingsError = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    try {
+      final List<Booking> bookings =
+          await CinemaDatabase.instance.getAllBookings();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _bookings = bookings;
+        _loadingBookings = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _bookingsError = 'Could not load bookings: $error';
+        _loadingBookings = false;
+      });
+    }
+  }
+
+  String _buildSummary(List<BasketItem> items) {
+    final List<String> parts = [];
+    for (final BasketItem item in items) {
+      parts.add('${item.quantity} x ${item.movie.title}');
+    }
+    return parts.join(', ');
+  }
+
+  String _formatDate(DateTime now) {
+    final String day = now.day.toString().padLeft(2, '0');
+    final String month = now.month.toString().padLeft(2, '0');
+    final String hour = now.hour.toString().padLeft(2, '0');
+    final String minute = now.minute.toString().padLeft(2, '0');
+    return '$day/$month/${now.year} $hour:$minute';
+  }
+
+  Future<void> _checkout(
+    BasketRepository basket,
+    List<BasketItem> items,
+  ) async {
+    final String summary = _buildSummary(items);
+    final double total = basket.getTotalDue();
+    final String date = _formatDate(DateTime.now());
+
+    try {
+      final CinemaDatabase database = CinemaDatabase.instance;
+      final int bookingNumber = await database.getNextBookingNumber();
+      final Booking booking = Booking(
+        bookingNumber: bookingNumber,
+        summary: summary,
+        total: total,
+        date: date,
+      );
+
+      await database.insertBooking(booking);
+      basket.clear();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _saveError = '';
+        _confirmationMessage = 'Thanks, booking $bookingNumber is confirmed';
+      });
+      await _loadBookings();
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _saveError = 'Could not save your booking: $error';
+      });
+    }
+  }
 
   Widget _buildEmptyState() {
     return const Center(
@@ -119,14 +207,92 @@ class _BasketScreenState extends State<BasketScreen> {
         child: PrimaryButton(
           label: 'Checkout',
           onPressed: () {
-            setState(() {
-              basket.clear();
-              _confirmationMessage = 'Thanks, your booking is confirmed';
-            });
+            _checkout(basket, items);
           },
         ),
       ),
     );
+
+    if (_saveError.isNotEmpty) {
+      children.add(const SizedBox(height: 12));
+      children.add(
+        Text(_saveError, style: const TextStyle(color: Colors.red)),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+
+  Widget _buildBookingCard(Booking booking) {
+    return Card(
+      color: cinemaSurface,
+      margin: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Booking #${booking.bookingNumber}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: cinemaFontWhite,
+                  ),
+                ),
+                Text(
+                  '£${booking.total.toStringAsFixed(2)}',
+                  style: const TextStyle(color: cinemaFontWhite),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              booking.summary,
+              style: const TextStyle(color: cinemaFontWhite),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              booking.date,
+              style: const TextStyle(fontSize: 12, color: cinemaFontMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPastBookings() {
+    final List<Widget> children = [];
+    children.add(const Text('Past bookings', style: cinemaHeaderStyle));
+    children.add(const SizedBox(height: 8));
+
+    if (_loadingBookings) {
+      children.add(const Center(child: CircularProgressIndicator()));
+    } else if (_bookingsError.isNotEmpty) {
+      children.add(
+        Text(
+          _bookingsError,
+          style: const TextStyle(color: cinemaFontWhite),
+        ),
+      );
+    } else if (_bookings.isEmpty) {
+      children.add(
+        const Text(
+          'No bookings yet',
+          style: TextStyle(fontSize: 16, color: cinemaFontMuted),
+        ),
+      );
+    } else {
+      for (final Booking booking in _bookings) {
+        children.add(_buildBookingCard(booking));
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +334,14 @@ class _BasketScreenState extends State<BasketScreen> {
       drawer: const NavDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: content,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            content,
+            const SizedBox(height: 32),
+            _buildPastBookings(),
+          ],
+        ),
       ),
     );
   }

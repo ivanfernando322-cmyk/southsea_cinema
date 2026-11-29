@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/views/basket_screen.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const Movie testMovie = Movie(
   id: 'test-film',
@@ -16,8 +19,21 @@ const Movie testMovie = Movie(
 );
 
 void main() {
-  setUp(() {
+  setUp(() async {
     BasketRepository.instance.clear();
+    sqfliteFfiInit();
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: CinemaDatabase.instance.createTables,
+      ),
+    );
+    CinemaDatabase.instance.setDatabase(database);
+  });
+
+  tearDown(() async {
+    await CinemaDatabase.instance.close();
   });
 
   group('BasketScreen widget tests', () {
@@ -57,19 +73,102 @@ void main() {
       expect(BasketRepository.instance.getItems(), isEmpty);
     });
 
-    testWidgets('checkout clears the basket and shows confirmation',
+    testWidgets('Checkout saves the booking and clears the basket',
         (WidgetTester tester) async {
       BasketRepository.instance.addItem(
-        const BasketItem(movie: testMovie, quantity: 1),
+        const BasketItem(movie: testMovie, quantity: 2),
       );
-
       await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
 
-      await tester.tap(find.text('Checkout'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Checkout'));
+        await tester.pumpAndSettle();
+      });
+      await tester.pumpAndSettle();
+
+      final List<Booking>? bookings = await tester.runAsync(() async {
+        return await CinemaDatabase.instance.getAllBookings();
+      });
+      await tester.pumpAndSettle();
+
+      expect(bookings, isNotNull);
+      if (bookings != null) {
+        expect(bookings.length, 1);
+        expect(bookings[0].bookingNumber, 1001);
+        expect(bookings[0].summary, '2 x Test Film');
+        expect(bookings[0].total, 20.0);
+      }
+      expect(BasketRepository.instance.getItems(), isEmpty);
+      expect(find.text('Thanks, booking 1001 is confirmed'), findsOneWidget);
+    });
+
+    testWidgets('Checkout keeps the basket when saving fails',
+        (WidgetTester tester) async {
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: testMovie, quantity: 2),
+      );
+
+      await tester.runAsync(() async {
+        final Database database = await CinemaDatabase.instance.database;
+        await database.execute('DROP TABLE bookings');
+      });
+
+      await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Checkout'));
+        await tester.pumpAndSettle();
+      });
+      await tester.pumpAndSettle();
+
+      expect(BasketRepository.instance.getItems().length, 1);
+      expect(find.text('2 x Test Film'), findsOneWidget);
+      expect(
+        find.textContaining('Could not save your booking'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Basket page lists past bookings highest number first',
+        (WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await CinemaDatabase.instance.insertBooking(
+          const Booking(
+            bookingNumber: 1001,
+            summary: '1 x Interstellar',
+            total: 7.50,
+            date: '01/01/2026 10:00',
+          ),
+        );
+        await CinemaDatabase.instance.insertBooking(
+          const Booking(
+            bookingNumber: 1002,
+            summary: '2 x The Lion King',
+            total: 15.00,
+            date: '02/01/2026 11:00',
+          ),
+        );
+        await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+        await tester.pumpAndSettle();
+      });
       await tester.pump();
 
-      expect(find.text('Thanks, your booking is confirmed'), findsOneWidget);
-      expect(BasketRepository.instance.getItems(), isEmpty);
+      expect(find.text('Booking #1002'), findsOneWidget);
+      expect(find.text('Booking #1001'), findsOneWidget);
+      expect(find.text('2 x The Lion King'), findsOneWidget);
+      final double newestY = tester.getTopLeft(find.text('Booking #1002')).dy;
+      final double oldestY = tester.getTopLeft(find.text('Booking #1001')).dy;
+      expect(newestY, lessThan(oldestY));
+    });
+
+    testWidgets('Basket page shows a message when there are no bookings',
+        (WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+        await tester.pumpAndSettle();
+      });
+      await tester.pump();
+
+      expect(find.text('No bookings yet'), findsOneWidget);
     });
   });
 }
