@@ -20,6 +20,15 @@ void main() {
       expect(find.text('Customer Profile'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(3));
       expect(find.byKey(const Key('newsletter_switch')), findsOneWidget);
+      expect(find.byKey(const Key('dark_mode_switch')), findsOneWidget);
+
+      final Switch newsletterSwitch =
+          tester.widget<Switch>(find.byKey(const Key('newsletter_switch')));
+      final Switch darkModeSwitch =
+          tester.widget<Switch>(find.byKey(const Key('dark_mode_switch')));
+      expect(newsletterSwitch.value, isFalse);
+      expect(darkModeSwitch.value, isTrue);
+
       expect(find.text('Save Settings'), findsOneWidget);
     });
 
@@ -88,6 +97,70 @@ void main() {
       final Switch switchWidget =
           tester.widget<Switch>(find.byKey(const Key('newsletter_switch')));
       expect(switchWidget.value, isTrue);
+    });
+
+    testWidgets('turning dark mode off leaves newsletter switch off',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pumpAndSettle();
+
+      final Finder darkModeFinder = find.byKey(const Key('dark_mode_switch'));
+      await tester.tap(darkModeFinder);
+      await tester.pump();
+
+      final Switch darkModeSwitch = tester.widget<Switch>(darkModeFinder);
+      final Switch newsletterSwitch =
+          tester.widget<Switch>(find.byKey(const Key('newsletter_switch')));
+      expect(darkModeSwitch.value, isFalse);
+      expect(newsletterSwitch.value, isFalse);
+    });
+
+    testWidgets('saving settings stores dark mode as false',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('dark_mode_switch')));
+      await tester.pump();
+      await tester.tap(find.text('Save Settings'));
+      await tester.pumpAndSettle();
+
+      final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+      expect(await prefs.getBool(prefDarkMode), isFalse);
+    });
+
+    testWidgets('reopening settings shows dark mode off after saving',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('dark_mode_switch')));
+      await tester.pump();
+      await tester.tap(find.text('Save Settings'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pumpAndSettle();
+
+      final Switch darkModeSwitch =
+          tester.widget<Switch>(find.byKey(const Key('dark_mode_switch')));
+      expect(darkModeSwitch.value, isFalse);
+    });
+
+    testWidgets('preloaded dark mode false is shown on open',
+        (WidgetTester tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData(<String, Object>{
+        prefDarkMode: false,
+      });
+
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pumpAndSettle();
+
+      final Switch darkModeSwitch =
+          tester.widget<Switch>(find.byKey(const Key('dark_mode_switch')));
+      expect(darkModeSwitch.value, isFalse);
     });
   });
 }
