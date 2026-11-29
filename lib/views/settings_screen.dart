@@ -9,6 +9,7 @@ const String prefName = 'user_name';
 const String prefAddress = 'user_address';
 const String prefEmail = 'user_email';
 const String prefNewsletter = 'user_newsletter';
+const String prefDarkMode = 'user_dark_mode';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -42,6 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final String? savedAddress = await prefs.getString(prefAddress);
     final String? savedEmail = await prefs.getString(prefEmail);
     final bool? savedNewsletter = await prefs.getBool(prefNewsletter);
+    final bool? savedDarkMode = await prefs.getBool(prefDarkMode);
 
     String name = '';
     if (savedName != null) {
@@ -63,6 +65,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       newsletter = savedNewsletter;
     }
 
+    bool darkMode = true;
+    if (savedDarkMode != null) {
+      darkMode = savedDarkMode;
+    }
+
     if (!mounted) {
       return;
     }
@@ -71,6 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _addressController.text = address;
       _emailController.text = email;
       _receiveNewsletter = newsletter;
+      _darkMode = darkMode;
     });
   }
 
@@ -92,6 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await prefs.setString(prefAddress, address);
     await prefs.setString(prefEmail, email);
     await prefs.setBool(prefNewsletter, _receiveNewsletter);
+    await prefs.setBool(prefDarkMode, _darkMode);
 
     final UserSettings settings = UserSettings(
       name: name,
