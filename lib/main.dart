@@ -74,7 +74,9 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
       routes: {
         '/': (context) => const HomeView(),
         '/basket': (context) => const BasketScreen(),
-        '/settings': (context) => const SettingsScreen(),
+        '/settings': (context) => SettingsScreen(
+              onThemeModeChanged: _changeThemeMode,
+            ),
       },
     );
   }
