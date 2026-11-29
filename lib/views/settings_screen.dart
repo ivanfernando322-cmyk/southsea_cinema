@@ -158,6 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Switch(
+                  key: const Key('newsletter_switch'),
                   value: _receiveNewsletter,
                   onChanged: (bool value) {
                     setState(() {

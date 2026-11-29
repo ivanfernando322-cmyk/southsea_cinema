@@ -19,7 +19,7 @@ void main() {
 
       expect(find.text('Customer Profile'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(3));
-      expect(find.byType(Switch), findsOneWidget);
+      expect(find.byKey(const Key('newsletter_switch')), findsOneWidget);
       expect(find.text('Save Settings'), findsOneWidget);
     });
 
@@ -37,7 +37,7 @@ void main() {
       await tester.enterText(addressField, '10 Elm Road, Portsmouth');
       await tester.enterText(emailField, 'alex@example.com');
 
-      final Finder switchFinder = find.byType(Switch);
+      final Finder switchFinder = find.byKey(const Key('newsletter_switch'));
       expect(tester.widget<Switch>(switchFinder).value, isFalse);
 
       await tester.tap(switchFinder);
@@ -64,7 +64,8 @@ void main() {
       expect(find.text('Alex Smith'), findsOneWidget);
       expect(find.text('10 Elm Road, Portsmouth'), findsOneWidget);
       expect(find.text('alex@example.com'), findsOneWidget);
-      final Switch reopenedSwitch = tester.widget<Switch>(find.byType(Switch));
+      final Switch reopenedSwitch =
+          tester.widget<Switch>(find.byKey(const Key('newsletter_switch')));
       expect(reopenedSwitch.value, isTrue);
     });
 
@@ -84,7 +85,8 @@ void main() {
       expect(find.text('Sam Taylor'), findsOneWidget);
       expect(find.text('5 Beach Road, Southsea'), findsOneWidget);
       expect(find.text('sam@example.com'), findsOneWidget);
-      final Switch switchWidget = tester.widget<Switch>(find.byType(Switch));
+      final Switch switchWidget =
+          tester.widget<Switch>(find.byKey(const Key('newsletter_switch')));
       expect(switchWidget.value, isTrue);
     });
   });
