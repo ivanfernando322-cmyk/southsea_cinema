@@ -4,6 +4,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/views/home_view.dart';
+import 'package:southsea_cinema/views/settings_screen.dart';
 import 'package:southsea_cinema/widgets/movie_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -97,6 +98,50 @@ void main() {
         (WidgetTester tester) async {
       await tester
           .pumpWidget(const SouthseaCinemaApp(themeMode: ThemeMode.light));
+      await tester.pumpAndSettle();
+
+      final MaterialApp app =
+          tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
+    });
+  });
+
+  group('Saved theme mode tests', () {
+    test('loadSavedThemeMode returns dark when nothing is saved', () async {
+      final ThemeMode mode = await loadSavedThemeMode();
+      expect(mode, ThemeMode.dark);
+    });
+
+    test('loadSavedThemeMode returns dark when prefDarkMode is true', () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData(<String, Object>{
+        prefDarkMode: true,
+      });
+
+      final ThemeMode mode = await loadSavedThemeMode();
+      expect(mode, ThemeMode.dark);
+    });
+
+    test('loadSavedThemeMode returns light when prefDarkMode is false',
+        () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData(<String, Object>{
+        prefDarkMode: false,
+      });
+
+      final ThemeMode mode = await loadSavedThemeMode();
+      expect(mode, ThemeMode.light);
+    });
+
+    testWidgets('SouthseaCinemaApp starts with loaded light mode',
+        (WidgetTester tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData(<String, Object>{
+        prefDarkMode: false,
+      });
+
+      final ThemeMode loadedMode = await loadSavedThemeMode();
+      await tester.pumpWidget(SouthseaCinemaApp(themeMode: loadedMode));
       await tester.pumpAndSettle();
 
       final MaterialApp app =
