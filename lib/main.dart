@@ -69,17 +69,40 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
       title: 'Southsea Cinema & Arts Centre',
       debugShowCheckedModeBanner: false,
       themeMode: _themeMode,
-      theme: ThemeData.dark().copyWith(
+      theme: ThemeData.light().copyWith(
+        appBarTheme: const AppBarTheme(
+          backgroundColor: cinemaLightSurface,
+          foregroundColor: cinemaLightFont,
+          iconTheme: IconThemeData(color: cinemaBrand),
+          titleTextStyle: TextStyle(
+            color: cinemaLightFont,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+          elevation: 0,
+        ),
+        scaffoldBackgroundColor: cinemaLightBackground,
+        colorScheme: const ColorScheme.light(
+          primary: cinemaBrand,
+          onPrimary: cinemaBackground,
+          surface: cinemaLightSurface,
+          onSurface: cinemaLightFont,
+          onSurfaceVariant: cinemaLightFontMuted,
+        ),
+      ),
+      darkTheme: ThemeData.dark().copyWith(
         appBarTheme: const AppBarTheme(
             backgroundColor: cinemaSurface,
             iconTheme: IconThemeData(color: cinemaBrand),
             titleTextStyle: cinemaHeaderStyle,
             elevation: 0),
         scaffoldBackgroundColor: cinemaBackground,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: cinemaBrand,
+        colorScheme: const ColorScheme.dark(
           primary: cinemaBrand,
+          onPrimary: cinemaFontWhite,
           surface: cinemaSurface,
+          onSurface: cinemaFontWhite,
+          onSurfaceVariant: cinemaFontMuted,
         ),
       ),
       initialRoute: '/',
