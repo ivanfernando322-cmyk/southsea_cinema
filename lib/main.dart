@@ -4,6 +4,7 @@ import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/basket_screen.dart';
 import 'package:southsea_cinema/views/settings_screen.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 bool isSupportedPlatform() {
   if (kIsWeb) {
@@ -15,9 +16,21 @@ bool isSupportedPlatform() {
   return false;
 }
 
-void main() {
+Future<ThemeMode> loadSavedThemeMode() async {
+  final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+  final bool? darkMode = await prefs.getBool(prefDarkMode);
+
+  if (darkMode == false) {
+    return ThemeMode.light;
+  }
+  return ThemeMode.dark;
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   if (isSupportedPlatform()) {
-    runApp(const SouthseaCinemaApp());
+    final ThemeMode savedThemeMode = await loadSavedThemeMode();
+    runApp(SouthseaCinemaApp(themeMode: savedThemeMode));
   } else {
     runApp(const UnsupportedPlatformApp());
   }
@@ -44,7 +57,6 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
     _themeMode = widget.themeMode;
   }
 
-  // ignore: unused_element
   void _changeThemeMode(ThemeMode mode) {
     setState(() {
       _themeMode = mode;
