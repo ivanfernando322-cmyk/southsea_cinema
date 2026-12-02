@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/widgets/movie_card.dart';
@@ -8,6 +11,8 @@ import 'package:flutter/foundation.dart';
 void main() {
   setUp(() {
     rootBundle.clear();
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
   });
   group('App smoke tests', () {
     test('Android is supported', () {
@@ -60,6 +65,43 @@ void main() {
 
       expect(find.text('£7.50'), findsNWidgets(2));
       expect(find.text('Book tickets'), findsNWidgets(2));
+    });
+
+    testWidgets('theme changes to light only after Save Settings',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My Settings'));
+      await tester.pumpAndSettle();
+
+      MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.dark);
+
+      await tester.tap(find.byKey(const Key('dark_mode_switch')));
+      await tester.pump();
+
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.dark);
+
+      await tester.tap(find.text('Save Settings'));
+      await tester.pumpAndSettle();
+
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
+    });
+
+    testWidgets('SouthseaCinemaApp starts in requested light mode',
+        (WidgetTester tester) async {
+      await tester
+          .pumpWidget(const SouthseaCinemaApp(themeMode: ThemeMode.light));
+      await tester.pumpAndSettle();
+
+      final MaterialApp app =
+          tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
     });
   });
 }
