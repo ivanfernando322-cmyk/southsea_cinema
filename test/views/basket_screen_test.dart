@@ -7,6 +7,7 @@ import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/views/basket_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:southsea_cinema/main.dart';
 
 const Movie testMovie = Movie(
   id: 'test-film',
@@ -217,6 +218,38 @@ void main() {
       expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
       expect(find.byKey(const Key('delete_item_2')), findsNothing);
       expect(BasketRepository.instance.getItems().length, 2);
+    });
+
+    testWidgets('basket text is readable in light and dark themes',
+        (WidgetTester tester) async {
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: testMovie, quantity: 1),
+      );
+
+      await tester.pumpWidget(MaterialApp(
+        theme: buildSouthseaLightTheme(),
+        home: const BasketScreen(),
+      ));
+      await tester.pumpAndSettle();
+
+      final ThemeData lightTheme = buildSouthseaLightTheme();
+      expect(
+          lightTheme.colorScheme.onSurface.computeLuminance(), lessThan(0.5));
+      expect(
+          lightTheme.colorScheme.surface.computeLuminance(), greaterThan(0.5));
+
+      await tester.pumpWidget(MaterialApp(
+        theme: buildSouthseaDarkTheme(),
+        darkTheme: buildSouthseaDarkTheme(),
+        themeMode: ThemeMode.dark,
+        home: const BasketScreen(),
+      ));
+      await tester.pumpAndSettle();
+
+      final ThemeData darkTheme = buildSouthseaDarkTheme();
+      expect(
+          darkTheme.colorScheme.onSurface.computeLuminance(), greaterThan(0.5));
+      expect(darkTheme.colorScheme.surface.computeLuminance(), lessThan(0.5));
     });
   });
 }

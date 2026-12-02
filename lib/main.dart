@@ -16,6 +16,49 @@ bool isSupportedPlatform() {
   return false;
 }
 
+ThemeData buildSouthseaLightTheme() {
+  return ThemeData.light().copyWith(
+    appBarTheme: const AppBarTheme(
+      backgroundColor: cinemaLightSurface,
+      foregroundColor: cinemaLightFont,
+      iconTheme: IconThemeData(color: cinemaBrand),
+      titleTextStyle: TextStyle(
+        color: cinemaLightFont,
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+      elevation: 0,
+    ),
+    scaffoldBackgroundColor: cinemaLightBackground,
+    colorScheme: const ColorScheme.light(
+      primary: cinemaBrand,
+      onPrimary: cinemaBackground,
+      surface: cinemaLightSurface,
+      onSurface: cinemaLightFont,
+      onSurfaceVariant: cinemaLightFontMuted,
+    ),
+  );
+}
+
+ThemeData buildSouthseaDarkTheme() {
+  return ThemeData.dark().copyWith(
+    appBarTheme: const AppBarTheme(
+      backgroundColor: cinemaSurface,
+      iconTheme: IconThemeData(color: cinemaBrand),
+      titleTextStyle: cinemaHeaderStyle,
+      elevation: 0,
+    ),
+    scaffoldBackgroundColor: cinemaBackground,
+    colorScheme: const ColorScheme.dark(
+      primary: cinemaBrand,
+      onPrimary: cinemaFontWhite,
+      surface: cinemaSurface,
+      onSurface: cinemaFontWhite,
+      onSurfaceVariant: cinemaFontMuted,
+    ),
+  );
+}
+
 Future<ThemeMode> loadSavedThemeMode() async {
   final SharedPreferencesAsync prefs = SharedPreferencesAsync();
   final bool? darkMode = await prefs.getBool(prefDarkMode);
@@ -69,42 +112,8 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
       title: 'Southsea Cinema & Arts Centre',
       debugShowCheckedModeBanner: false,
       themeMode: _themeMode,
-      theme: ThemeData.light().copyWith(
-        appBarTheme: const AppBarTheme(
-          backgroundColor: cinemaLightSurface,
-          foregroundColor: cinemaLightFont,
-          iconTheme: IconThemeData(color: cinemaBrand),
-          titleTextStyle: TextStyle(
-            color: cinemaLightFont,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-          elevation: 0,
-        ),
-        scaffoldBackgroundColor: cinemaLightBackground,
-        colorScheme: const ColorScheme.light(
-          primary: cinemaBrand,
-          onPrimary: cinemaBackground,
-          surface: cinemaLightSurface,
-          onSurface: cinemaLightFont,
-          onSurfaceVariant: cinemaLightFontMuted,
-        ),
-      ),
-      darkTheme: ThemeData.dark().copyWith(
-        appBarTheme: const AppBarTheme(
-            backgroundColor: cinemaSurface,
-            iconTheme: IconThemeData(color: cinemaBrand),
-            titleTextStyle: cinemaHeaderStyle,
-            elevation: 0),
-        scaffoldBackgroundColor: cinemaBackground,
-        colorScheme: const ColorScheme.dark(
-          primary: cinemaBrand,
-          onPrimary: cinemaFontWhite,
-          surface: cinemaSurface,
-          onSurface: cinemaFontWhite,
-          onSurfaceVariant: cinemaFontMuted,
-        ),
-      ),
+      theme: buildSouthseaLightTheme(),
+      darkTheme: buildSouthseaDarkTheme(),
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeView(),
