@@ -105,19 +105,27 @@ class _BasketScreenState extends State<BasketScreen> {
     }
   }
 
-  Widget _buildEmptyState() {
-    return const Center(
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 32.0),
+        padding: const EdgeInsets.symmetric(vertical: 32.0),
         child: Text(
           'Your basket is empty',
-          style: TextStyle(fontSize: 16, color: cinemaFontMuted),
+          style: TextStyle(
+            fontSize: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildLineItem(BasketRepository basket, BasketItem item, int index) {
+  Widget _buildLineItem(
+    BuildContext context,
+    BasketRepository basket,
+    BasketItem item,
+    int index,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -128,15 +136,17 @@ class _BasketScreenState extends State<BasketScreen> {
               children: [
                 Text(
                   '${item.quantity} x ${item.movie.title}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: cinemaFontWhite,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '£${item.lineTotal.toStringAsFixed(2)}',
-                  style: const TextStyle(color: cinemaFontMuted),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -155,16 +165,23 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Widget _buildTotalRow(String label, String value, {bool emphasise = false}) {
+  Widget _buildTotalRow(
+    BuildContext context,
+    String label,
+    String value, {
+    bool emphasise = false,
+  }) {
     final TextStyle style;
     if (emphasise) {
-      style = const TextStyle(
+      style = TextStyle(
         fontWeight: FontWeight.bold,
         fontSize: 16,
-        color: cinemaFontWhite,
+        color: Theme.of(context).colorScheme.onSurface,
       );
     } else {
-      style = const TextStyle(color: cinemaFontMuted);
+      style = TextStyle(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      );
     }
 
     return Padding(
@@ -179,23 +196,35 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Widget _buildBasketList(BasketRepository basket, List<BasketItem> items) {
+  Widget _buildBasketList(
+    BuildContext context,
+    BasketRepository basket,
+    List<BasketItem> items,
+  ) {
     final List<Widget> children = [];
 
-    children.add(const Text('Your basket', style: cinemaHeaderStyle));
+    children.add(Text(
+      'Your basket',
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ));
     children.add(const SizedBox(height: 16));
 
     for (int index = 0; index < items.length; index++) {
       final BasketItem item = items[index];
-      children.add(_buildLineItem(basket, item, index));
+      children.add(_buildLineItem(context, basket, item, index));
     }
 
     children.add(const SizedBox(height: 24));
     children.add(
-      _buildTotalRow('Total tickets', '${basket.getTotalTickets()}'),
+      _buildTotalRow(context, 'Total tickets', '${basket.getTotalTickets()}'),
     );
     children.add(
       _buildTotalRow(
+        context,
         'Total to pay',
         '£${basket.getTotalDue().toStringAsFixed(2)}',
         emphasise: true,
@@ -227,9 +256,9 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Widget _buildBookingCard(Booking booking) {
+  Widget _buildBookingCard(BuildContext context, Booking booking) {
     return Card(
-      color: cinemaSurface,
+      color: Theme.of(context).colorScheme.surface,
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -241,26 +270,33 @@ class _BasketScreenState extends State<BasketScreen> {
               children: [
                 Text(
                   'Booking #${booking.bookingNumber}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: cinemaFontWhite,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 Text(
                   '£${booking.total.toStringAsFixed(2)}',
-                  style: const TextStyle(color: cinemaFontWhite),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               booking.summary,
-              style: const TextStyle(color: cinemaFontWhite),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               booking.date,
-              style: const TextStyle(fontSize: 12, color: cinemaFontMuted),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -268,9 +304,16 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Widget _buildPastBookings() {
+  Widget _buildPastBookings(BuildContext context) {
     final List<Widget> children = [];
-    children.add(const Text('Past bookings', style: cinemaHeaderStyle));
+    children.add(Text(
+      'Past bookings',
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ));
     children.add(const SizedBox(height: 8));
 
     if (_loadingBookings) {
@@ -279,19 +322,24 @@ class _BasketScreenState extends State<BasketScreen> {
       children.add(
         Text(
           _bookingsError,
-          style: const TextStyle(color: cinemaFontWhite),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
       );
     } else if (_bookings.isEmpty) {
       children.add(
-        const Text(
+        Text(
           'No bookings yet',
-          style: TextStyle(fontSize: 16, color: cinemaFontMuted),
+          style: TextStyle(
+            fontSize: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     } else {
       for (final Booking booking in _bookings) {
-        children.add(_buildBookingCard(booking));
+        children.add(_buildBookingCard(context, booking));
       }
     }
 
@@ -312,22 +360,22 @@ class _BasketScreenState extends State<BasketScreen> {
         content = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildEmptyState(),
+            _buildEmptyState(context),
             const SizedBox(height: 12),
             Text(
               _confirmationMessage,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: cinemaFontWhite,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
         );
       } else {
-        content = _buildEmptyState();
+        content = _buildEmptyState(context);
       }
     } else {
-      content = _buildBasketList(basket, items);
+      content = _buildBasketList(context, basket, items);
     }
 
     return Scaffold(
@@ -340,7 +388,7 @@ class _BasketScreenState extends State<BasketScreen> {
           children: [
             content,
             const SizedBox(height: 32),
-            _buildPastBookings(),
+            _buildPastBookings(context),
           ],
         ),
       ),

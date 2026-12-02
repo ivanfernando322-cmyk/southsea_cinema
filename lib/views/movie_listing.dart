@@ -45,17 +45,25 @@ class _MovieListingState extends State<MovieListing> {
           children: [
             Text(
               widget.movie.title,
-              style: cinemaHeaderStyle,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               'Rated ${widget.movie.ageRating}  |  ${widget.movie.screeningTime}',
-              style: const TextStyle(color: cinemaFontMuted),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               widget.movie.synopsis,
-              style: const TextStyle(color: cinemaFontWhite),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -81,14 +89,18 @@ class _MovieListingState extends State<MovieListing> {
                 const SizedBox(width: 12),
                 Text(
                   widget.movie.formattedPrice,
-                  style: const TextStyle(color: cinemaFontWhite),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               'Tickets selected: $_ticketQuantity',
-              style: const TextStyle(color: cinemaFontMuted),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
             PrimaryButton(
@@ -98,7 +110,9 @@ class _MovieListingState extends State<MovieListing> {
             const SizedBox(height: 8),
             Text(
               _bookingMessage,
-              style: const TextStyle(color: cinemaFontWhite),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ],
         ),
