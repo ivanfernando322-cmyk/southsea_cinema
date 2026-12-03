@@ -103,6 +103,21 @@ class _MovieListingState extends State<MovieListing> {
               ),
             ),
             const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Current order subtotal for ${widget.movie.title}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Text(
+                  '£${(widget.movie.ticketPrice * _ticketQuantity).toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             PrimaryButton(
               label: 'Add to order',
               onPressed: _addToBasket,
