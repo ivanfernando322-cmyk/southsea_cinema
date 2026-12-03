@@ -1,163 +1,184 @@
-# Southsea Cinema - Flutter Coursework
+# Southsea Cinema
 
-This repository contains the coursework starter project for students enrolled in the **Programming Applications and Programming Languages (M30235)** and **User Experience Design and Implementation (M32605)** modules at the University of Portsmouth.
+Southsea Cinema is a Flutter app for browsing the available films, selecting tickets, managing a basket, saving bookings locally and updating customer settings.
 
-## Overview
+The app is configured to run on Android only.
 
-Your task is to recreate a mobile-friendly version of the Southsea Cinema website using Flutter. You must begin by forking this starter repository, then build your own version of the app step by step as you work through the weekly worksheets.
+## Screenshots
 
-Reference website: [Southsea Cinema](https://southseacinema.savoysystems.co.uk/SouthseaCinema.dll/)
+![Home page](images/home.png)
 
-The starter app is deliberately minimal. It contains only a basic theme, an empty home page, a small drawer, and a default widget test. You are expected to add screens, widgets, data models, tests, persistence, and cloud services during the coursework.
+![Movie listing](images/movie_listing.png)
 
-## Getting Started
+![Basket](images/basket.png)
 
-### Prerequisites
+![Settings](images/settings.png)
 
-You need:
+![Navigation drawer](images/navigation_drawer.png)
 
-- A GitHub account
-- A way to edit and run Flutter projects
-- Git installed and connected to your GitHub account
+## Features
 
-Follow the [development environment instructions in Worksheet 1](https://manighahrmani.github.io/sandwich_shop/worksheet-1.html#set-up-your-development-environment). You can use your own device or access the university machines remotely.
+### Film listing
 
-### Fork the Repository
+- Loads the film catalogue from `assets/data/movies.json`.
+- Displays each film poster, title, age rating, screening time, synopsis and ticket price.
+- Shows loading and asset-loading error states.
+- Uses a card for each film with a **Book tickets** button.
 
-Open this repository on GitHub and click **Fork**, as shown below:
+### Ticket selection
 
-[https://github.com/manighahrmani/southsea_cinema/fork](https://github.com/manighahrmani/southsea_cinema/fork)
+- Opens the selected film in a dedicated listing view.
+- Allows between 1 and 5 tickets to be selected.
+- Updates the live subtotal when the ticket quantity changes.
+- Adds the selected tickets to an in-memory basket with **Add to order**.
 
-![Clicking the Fork button on GitHub](images/step1_fork_button.png)
+### Basket and bookings
 
-On the "Create a new fork" page, leave the default options as they are (do not change the repository name) and click **Create fork**:
+- Lists basket items and allows individual items to be removed.
+- Displays the total ticket count and total amount to pay.
+- Saves a booking in the local SQLite database when **Checkout** is pressed.
+- Generates a sequential booking number and clears the basket after successful checkout.
+- Displays past bookings in descending booking-number order.
+- Creates `cinema_data.db` with three example bookings when it is first created.
 
-![Creating a new fork on GitHub](images/step1_create_fork.png)
+### Settings
 
-Your fork should be called `southsea_cinema` and should have a URL like this:
+- Saves a customer name, address and email address.
+- Saves the newsletter preference.
+- Saves and applies a light or dark theme preference.
+- Uses `shared_preferences` for settings persistence.
 
-```text
-https://github.com/YOUR-USERNAME/southsea_cinema
-```
+### Navigation and appearance
 
-### Clone Your Forked Repository
+- The navigation drawer contains **Home**, **My Basket** and **My Settings** links.
+- The app includes custom Southsea Cinema light and dark themes.
+- Web, iOS and desktop targets are rejected by the app's platform check.
 
-On your forked repository page, click the green **Code** button and copy the HTTPS URL, as shown below:
+## Prerequisites
 
-![Copying the clone URL from GitHub](images/step2_clone_repository.png)
+- macOS with Zsh
+- Flutter SDK
+- Android Studio
+- Android SDK
+- An Android Virtual Device (AVD)
+- JDK 21
 
-If you are using VS Code, open the Source Control panel and click **Clone Repository** (or open the Command Palette with `Ctrl+Shift+P` / `Cmd+Shift+P` and choose "Git: Clone"), then paste the URL you copied:
-
-![Cloning your fork in VS Code](images/step2_open_in_vscode.png)
-
-Alternatively, if you are using a terminal, run:
-
-```bash
-git clone https://github.com/YOUR-USERNAME/southsea_cinema.git
-cd southsea_cinema
-```
-
-Replace `YOUR-USERNAME` with your GitHub username.
-
-### Install Dependencies
-
-When you open the project, VS Code may show a popup asking if you want to fetch missing packages. If you see it, click **Run 'pub get'**, as shown below:
-
-![VS Code prompting to run pub get](images/step3_flutter_pub_get_better.png)
-
-If you do not see this popup, open a terminal and run the command manually:
+The Android build uses Gradle 8.14, which is not compatible with Java 25. You can point Flutter to JDK 21 with:
 
 ```bash
-flutter pub get
+flutter config --jdk-dir=/path/to/jdk-21
 ```
 
-This downloads the Flutter packages needed by the starter app.
+## Installation
 
-![Running flutter pub get in the terminal](images/step3_flutter_pub_get.png)
-
-### Run the Application
-
-This coursework targets Flutter Web. Use Chrome or Edge.
-
-```bash
-flutter run -d chrome
-```
-
-or:
-
-```bash
-flutter run -d edge
-```
-
-The app should open in your browser and show the Southsea Cinema starter home page, as shown below:
-
-![Starter app running in Chrome](images/step4_run_app.png)
-
-### Use Mobile View
-
-The coursework should be designed mobile-first.
-
-To view it in mobile view in Chrome or Edge, open developer tools (right-click the page and choose **Inspect**, or press F12), then click the **Toggle device toolbar** button:
-
-![Toggle device toolbar button in Chrome DevTools](images/step5_open_devtools.png)
-
-Finally, choose a phone-sized device preset from the dropdown menu:
-
-![Selecting a phone-sized device preset](images/step5_mobile_view.png)
-
-## Marking Criteria
-
-This repository is the starting point for your Southsea Cinema coursework, which is Item 1 of your module and worth 50% of the overall module mark. Item 1 is assessed as a portfolio of five live in-person demos during your timetabled practical session. You build the app progressively by completing the exercises at the end of the weekly worksheets.
-
-Every two worksheets prepare you for one demo (for example, Worksheets 1 and 2 prepare you for Demo 1). Only your best four demo marks count towards Item 1, with each counted demo worth 25% of Item 1 (12.5% of the overall module mark). Each demo is marked on functionality (9%), code quality (8%), and your understanding through two questions about your own code (8%).
-
-Assessment takes place across five two-week demo windows (Weeks 1 and 2, Weeks 3 and 4, Weeks 5 and 6, Weeks 7 and 8, and Weeks 9 and 10). Three rules apply:
-
-- You can perform at most one demo in any demo window.
-- Demos must be completed in order. You cannot skip ahead to a later demo if you have missed an earlier one, because each stage builds on the previous codebase.
-- Missing one demo window carries no mark penalty because only your best four demo marks count. Missing two or more windows reduces the number of demos you can complete.
-
-For the full mark breakdown, the missed-demo rules, and how Extenuating Circumstances affect Item 1, read the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc). The full demo dates and requirements are listed on the [Flutter Course homepage](https://manighahrmani.github.io/sandwich_shop/).
-
-## Submission
-
-You will submit the link to your public forked repository on Moodle before the first demo. You are not submitting a zip file or a copy of the source code.
-
-Make sure your repository is public. Test this by opening your repository link in a private/incognito browser window.
-
-## Demonstration
-
-During each demo, you must be able to run your app and answer questions about your code.
-
-Before attending a demo, check that the app runs from a clean clone:
+From the project directory, download the Flutter dependencies:
 
 ```bash
 flutter pub get
-flutter run -d chrome
 ```
+
+## Running on an Android Emulator
+
+Start or create an Android emulator in Android Studio, then confirm that Flutter detects it:
+
+```bash
+flutter devices
+```
+
+If the emulator is not running, list the configured emulators:
+
+```bash
+flutter emulators
+```
+
+Launch an emulator by name:
+
+```bash
+flutter emulators --launch <emulator-name>
+```
+
+Run the app on the Android emulator:
+
+```bash
+flutter run -d <android-device-id>
+```
+
+## Running Tests
+
+Run the complete test suite:
+
+```bash
+flutter test
+```
+
+Run one test file:
+
+```bash
+flutter test test/views/basket_screen_test.dart
+```
+
+Run static analysis:
+
+```bash
+flutter analyze
+```
+
+## Test Coverage
+
+Generate coverage data:
+
+```bash
+flutter test --coverage
+```
+
+This writes coverage information to `coverage/lcov.info`. View the coverage percentages in VS Code using the **Flutter Coverage** extension by **Flutterando** in the Testing view.
 
 ## Project Structure
 
-The starter repository is intentionally small:
-
 ```text
 southsea_cinema/
+├── android/
+├── assets/
+│   ├── data/
+│   │   └── movies.json
+│   └── images/
 ├── lib/
-│   ├── constants.dart          # Shared colours, text styles, and app title
-│   ├── main.dart               # Main app and route setup
+│   ├── constants.dart
+│   ├── main.dart
+│   ├── database/
+│   │   └── cinema_db.dart
+│   ├── models/
+│   ├── repositories/
 │   ├── views/
-│   │   ├── home_view.dart      # Starter home page
-│   │   └── movie_listing.dart  # Empty movie listing page
+│   │   ├── basket_screen.dart
+│   │   ├── home_view.dart
+│   │   ├── movie_listing.dart
+│   │   └── settings_screen.dart
 │   └── widgets/
-│       └── nav_drawer.dart     # Minimal starter drawer
 ├── test/
-│   └── widget_test.dart        # Basic widget test
-├── pubspec.yaml                # Project dependencies
-└── README.md                   # This file
+│   ├── database/
+│   ├── models/
+│   ├── repositories/
+│   ├── views/
+│   ├── widgets/
+│   └── main_test.dart
+├── pubspec.yaml
+├── analysis_options.yaml
+└── README.md
 ```
 
-You will add more files and folders as the coursework develops.
+## Dependencies
 
-## Help with Coursework
+### Runtime
 
-If you have questions or encounter issues while working on this coursework, use the [Discord guide](https://portdotacdotuk-my.sharepoint.com/:p:/g/personal/mani_ghahremani_port_ac_uk/IQCMJP6IiR_bQoYUMdXJSRDYAWnajEALZYEXFZyrJkHS1QU) to find the dedicated Discord channel and ask for help. Before posting a new question, check the existing posts to see if your question has already been answered. You can also attend your timetabled practical sessions to get face-to-face support from teaching staff.
+- `shared_preferences` for customer settings and theme preferences
+- `sqflite` for local SQLite booking storage
+- `path` for constructing the SQLite database path
+- `cupertino_icons` for Cupertino-style icons
+
+### Testing
+
+- `flutter_test` for widget and unit tests
+- `flutter_lints` for static analysis rules
+- `sqflite_common_ffi` for SQLite tests
+- `shared_preferences_platform_interface` as a test-only shared preferences package
